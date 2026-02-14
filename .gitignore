@@ -1,0 +1,42 @@
+############################
+# Global project .gitignore
+# This keeps secrets, temporary files, databases, logs,
+# compiled Python files, and uploads OUT of version control.
+#
+# As a rule:
+# - Only commit SOURCE CODE and configuration templates
+# - Never commit real secrets, databases, or generated files
+############################
+
+# Python bytecode / cache directories
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+backend/venv/
+
+# Environment files (contain secrets)
+.env
+backend/.env
+
+# SQLite databases (created locally for dev/tests)
+*.db
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+
+# Logs (audit logs are generated at runtime)
+logs/
+backend/logs/
+
+# File uploads (documents saved on disk)
+uploads/
+
+# OS / editor specific files
+.DS_Store
+*.swp
+*.swo
+

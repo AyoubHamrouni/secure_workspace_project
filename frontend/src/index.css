@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-obsidian: #05070a;
+  --color-obsidian-lighter: #0a0d12;
+  --color-obsidian-card: #0f141d;
+  --color-obsidian-border: #1a222e;
+  --color-obsidian-accent: #1e293b;
+  --color-cyan: #00e0ff;
+
+  /* Fonts */
+  --font-cyber: "Inter", "system-ui", "sans-serif";
+  --font-data: "JetBrains Mono", "monospace";
+
+  /* Shadows */
+  --shadow-premium: 0 40px 100px rgba(0, 0, 0, 0.8);
+  --shadow-glow-cyan: 0 0 30px rgba(0, 224, 255, 0.1);
+  --shadow-glow-cyan-btn: 0 0 40px rgba(0, 224, 255, 0.3);
+  --shadow-glow-cyan-card: 0 0 50px rgba(0, 224, 255, 0.05);
+  --shadow-inner-glow: inset 0 0 20px rgba(0, 224, 255, 0.05);
+
+  /* Animations & Keyframes */
+  --animate-scan: scan 8s linear infinite;
+  --animate-pulse-glow: pulse-glow 4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes scan {
+    0% {
+      top: 0%;
+    }
+
+    100% {
+      top: 100%;
+    }
+  }
+
+  @keyframes pulse-glow {
+
+    0%,
+    100% {
+      opacity: 0.05;
+    }
+
+    50% {
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-obsidian text-slate-300 font-cyber selection:bg-cyan/30 selection:text-cyan;
+    margin: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-white tracking-tight;
+  }
+}
+
+@layer components {
+
+  /* Buttons */
+  .btn-primary {
+    @apply relative overflow-hidden inline-flex items-center gap-2 px-8 py-4 bg-cyan text-slate-950 font-black rounded-xl hover:bg-[#33e7ff] hover:shadow-glow-cyan-btn active:scale-[0.98] transition-all duration-300 uppercase tracking-[0.2em] text-xs;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-6 py-3 bg-obsidian-lighter border border-obsidian-border text-slate-400 font-bold rounded-xl hover:text-white hover:border-slate-700 hover:bg-obsidian-accent transition-all duration-300 uppercase tracking-widest text-[10px];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-slate-500 font-bold hover:text-cyan transition-all duration-300 uppercase tracking-widest text-[10px];
+  }
+
+  /* Cards */
+  .card-premium {
+    @apply relative bg-obsidian-card/60 backdrop-blur-xl border border-white/[0.03] rounded-2xl p-8 shadow-premium overflow-hidden;
+  }
+
+  .card-premium::before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none;
+  }
+
+  .card-hover {
+    @apply hover:border-cyan/20 hover:shadow-glow-cyan-card transition-all duration-500;
+  }
+
+  /* Inputs */
+  .input-primary {
+    @apply bg-obsidian-lighter/50 border border-white/[0.05] rounded-xl px-5 py-4 text-white placeholder:text-slate-700 focus:outline-none focus:border-cyan/30 focus:bg-obsidian-lighter/80 transition-all duration-300 font-medium text-base shadow-inner-glow;
+  }
+
+  /* Navigation */
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 text-slate-500 rounded-xl hover:text-white hover:bg-white/[0.03] transition-all duration-300;
+  }
+
+  .sidebar-link-active {
+    @apply text-cyan bg-cyan/5 border border-cyan/10 shadow-glow-cyan-card;
+  }
+
+  /* Misc */
+  .label-caps {
+    @apply text-[10px] font-black text-slate-600 uppercase tracking-[0.3em] mb-4 block ml-1;
+  }
+}
+
+/* Immersive Grid Background */
+.grid-background {
+  background-image:
+    linear-gradient(to right, rgba(0, 224, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 224, 255, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+}
+
+.scanner-line {
+  @apply absolute left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan/20 to-transparent pointer-events-none animate-scan;
+}
+
+.orbital-glow {
+  @apply absolute rounded-full blur-[150px] opacity-10 pointer-events-none animate-pulse-glow;
+}
+
+.glass-panel {
+  @apply bg-white/[0.01] backdrop-blur-md border border-white/[0.05];
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-white/[0.05] rounded-full;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply bg-cyan/40;
+}

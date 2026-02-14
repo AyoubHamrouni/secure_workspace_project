@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-8.3.4, pluggy-1.6.0 -- /home/ayoub/secure_workspace_project/backend/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/ayoub/secure_workspace_project
+plugins: anyio-4.12.1
+collecting ... collected 19 items
+
+tests/test_security.py::TestAuthorizationService::test_get_user_role_in_workspace PASSED [  5%]
+tests/test_security.py::TestAuthorizationService::test_workspace_view_permission PASSED [ 10%]
+tests/test_security.py::TestAuthorizationService::test_workspace_update_permission PASSED [ 15%]
+tests/test_security.py::TestAuthorizationService::test_document_upload_permission PASSED [ 21%]
+tests/test_security.py::TestAuthorizationService::test_document_view_permission PASSED [ 26%]
+tests/test_security.py::TestAuthorizationService::test_user_management_permissions PASSED [ 31%]
+tests/test_security.py::TestOwnershipChecks::test_member_can_delete_own_document PASSED [ 36%]
+tests/test_security.py::TestOwnershipChecks::test_member_cannot_delete_others_document PASSED [ 42%]
+tests/test_security.py::TestOwnershipChecks::test_admin_can_delete_any_document PASSED [ 47%]
+tests/test_security.py::TestOwnershipChecks::test_owner_can_delete_any_document PASSED [ 52%]
+tests/test_security.py::TestPrivilegeEscalation::test_member_cannot_assign_roles PASSED [ 57%]
+tests/test_security.py::TestPrivilegeEscalation::test_admin_cannot_assign_roles PASSED [ 63%]
+tests/test_security.py::TestPrivilegeEscalation::test_viewer_cannot_upload PASSED [ 68%]
+tests/test_security.py::TestCrossWorkspaceIsolation::test_user_cannot_access_other_workspace PASSED [ 73%]
+tests/test_security.py::TestCrossWorkspaceIsolation::test_document_isolation_across_workspaces PASSED [ 78%]
+tests/test_security.py::TestIDORProtection::test_cannot_access_document_by_id_without_workspace_membership PASSED [ 84%]
+tests/test_security.py::TestIDORProtection::test_cannot_modify_workspace_without_ownership PASSED [ 89%]
+tests/test_security.py::TestDenyByDefault::test_non_member_denied_all_actions PASSED [ 94%]
+tests/test_security.py::TestDenyByDefault::test_invalid_action_denied PASSED [100%]
+
+=============================== warnings summary ===============================
+backend/app/core/config.py:6
+  /home/ayoub/secure_workspace_project/backend/app/core/config.py:6: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class Settings(BaseSettings):
+
+tests/test_security.py: 226 warnings
+  /home/ayoub/secure_workspace_project/backend/venv/lib/python3.14/site-packages/sqlalchemy/sql/schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 19 passed, 227 warnings in 21.58s =======================
