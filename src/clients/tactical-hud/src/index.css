@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-obsidian: #05070a;
+  --color-obsidian-lighter: #0a0d12;
+  --color-obsidian-card: #0f141d;
+  --color-obsidian-border: #1a222e;
+  --color-obsidian-accent: #1e293b;
+  --color-cyan: #00e0ff;
+
+  /* Fonts */
+  --font-cyber: "Inter", "system-ui", "sans-serif";
+  --font-data: "JetBrains Mono", "monospace";
+
+  /* Shadows */
+  --shadow-premium: 0 40px 100px rgba(0, 0, 0, 0.8);
+  --shadow-glow-cyan: 0 0 30px rgba(0, 224, 255, 0.1);
+  --shadow-glow-cyan-btn: 0 0 40px rgba(0, 224, 255, 0.4);
+  --shadow-glow-cyan-card: 0 0 50px rgba(0, 224, 255, 0.08);
+  --shadow-inner-glow: inset 0 0 20px rgba(0, 224, 255, 0.08);
+  --shadow-gold-glow: 0 0 40px rgba(251, 191, 36, 0.2);
+
+  /* Animations & Keyframes */
+  --animate-scan: scan 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-pulse-glow: pulse-glow 4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glitch: glitch 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+
+  @keyframes scan {
+    0% { top: 0%; opacity: 0; }
+    5% { opacity: 0.5; }
+    95% { opacity: 0.5; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.05; transform: scale(1); }
+    50% { opacity: 0.2; transform: scale(1.05); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-15px) rotate(0.5deg); }
+  }
+
+  @keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+    100% { transform: translate(0); }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-obsidian text-slate-300 font-cyber selection:bg-cyan/30 selection:text-cyan border-none;
+    margin: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-white tracking-tighter uppercase font-black;
+  }
+}
+
+@layer components {
+
+  /* Buttons */
+  .btn-primary {
+    @apply relative overflow-hidden inline-flex items-center gap-3 px-8 py-4 bg-cyan text-obsidian font-black rounded-xl hover:bg-[#33e7ff] hover:shadow-glow-cyan-btn active:scale-95 transition-all duration-300 uppercase tracking-[0.25em] text-[10px] z-10;
+  }
+  
+  .btn-primary::after {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-700 ease-in-out;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-6 py-3 bg-obsidian-lighter/40 backdrop-blur-xl border border-white/5 text-slate-400 font-bold rounded-xl hover:text-white hover:border-white/20 hover:bg-obsidian-accent/50 transition-all duration-300 uppercase tracking-widest text-[10px];
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-6 py-3 bg-red-500/10 border border-red-500/20 text-red-500 font-bold rounded-xl hover:bg-red-500/20 hover:border-red-500/40 transition-all duration-300 uppercase tracking-widest text-[10px];
+  }
+
+  /* Cards */
+  .card-premium {
+    @apply relative bg-obsidian-card/40 backdrop-blur-2xl border border-white-[0.03] rounded-2xl p-8 shadow-premium overflow-hidden transition-all duration-500;
+  }
+
+  .card-premium::before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none;
+  }
+
+  .card-hover {
+    @apply hover:border-cyan/30 hover:shadow-glow-cyan-card hover:-translate-y-1;
+  }
+
+  /* Status Badges */
+  .data-badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border;
+  }
+  
+  .data-badge-success { @apply bg-cyan/5 border-cyan/20 text-cyan shadow-inner-glow; }
+  .data-badge-warning { @apply bg-amber-500/5 border-amber-500/20 text-amber-500; }
+  .data-badge-danger { @apply bg-red-500/5 border-red-500/20 text-red-500; }
+
+  /* Inputs */
+  .input-primary {
+    @apply bg-obsidian-lighter/30 backdrop-blur-xl border border-white/5 rounded-xl px-5 py-4 text-white placeholder:text-slate-700 focus:outline-none focus:border-cyan/40 focus:bg-obsidian-lighter/60 transition-all duration-500 font-medium text-base shadow-inner-glow;
+  }
+
+  /* Navigation */
+  .sidebar-link {
+    @apply flex items-center gap-3 px-5 py-4 text-slate-500 rounded-2xl hover:text-white hover:bg-white/[0.04] transition-all duration-500 group relative;
+  }
+
+  .sidebar-link-active {
+    @apply text-cyan bg-cyan/5 border border-cyan/10 shadow-glow-cyan-card;
+  }
+  
+  .sidebar-link-active::before {
+    content: '';
+    @apply absolute left-0 top-1/4 bottom-1/4 w-[2px] bg-cyan shadow-glow-cyan rounded-full;
+  }
+
+  /* Misc */
+  .label-caps {
+    @apply text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-4 block ml-1 opacity-80;
+  }
+}
+
+/* Immersive Effects */
+.grid-background {
+  background-image: 
+    linear-gradient(to right, rgba(0, 224, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 224, 255, 0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(circle at center, black 10%, transparent 90%);
+}
+
+.scanner-line {
+  @apply absolute left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan/40 to-transparent pointer-events-none z-50;
+  animation: scan 10s linear infinite;
+}
+
+.orbital-glow {
+  @apply absolute rounded-full blur-[180px] opacity-10 pointer-events-none animate-pulse-glow;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { @apply bg-transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { @apply bg-white/[0.08] rounded-full hover:bg-cyan/40 transition-colors; }
+
+.scanlines-overlay {
+  @apply fixed inset-0 pointer-events-none z-[100] opacity-[0.03];
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 100% 4px;
+}
+
+.no-animations *, .no-animations *::before, .no-animations *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}

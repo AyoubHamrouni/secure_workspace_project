@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  nexus-core:
+    build:
+      context: .
+      dockerfile: deployment/docker/backend.Dockerfile
+    container_name: nexus-core-service
+    environment:
+      - DATABASE_URL=sqlite:///./app.db
+      - ENVIRONMENT=production
+      - ALLOWED_ORIGINS=["http://localhost", "http://127.0.0.1"]
+    volumes:
+      - ./src/services/nexus-core/uploads:/app/uploads
+      - ./src/services/nexus-core/logs:/app/logs
+    networks:
+      - secure-network
+    restart: unless-stopped
+
+  tactical-hud:
+    build:
+      context: .
+      dockerfile: deployment/docker/frontend.Dockerfile
+    container_name: tactical-hud-client
+    ports:
+      - "80:80"
+    depends_on:
+      - nexus-core
+    networks:
+      - secure-network
+    restart: unless-stopped
+
+networks:
+  secure-network:
+    driver: bridge

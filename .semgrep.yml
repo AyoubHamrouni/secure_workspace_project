@@ -1,0 +1,28 @@
+rules:
+  - id: fastapi-missing-security-headers
+    patterns:
+      - pattern: |
+          app = FastAPI(...)
+      - pattern-not-inside: |
+          app.add_middleware(TrustedHostMiddleware, ...)
+    message: "Potential security risk: FastAPI app initialized without TrustedHostMiddleware. This can lead to Host header injection attacks."
+    severity: WARNING
+    languages: [python]
+
+  - id: insecure-cors-allow-all
+    patterns:
+      - pattern: |
+          CORSMiddleware(..., allow_origins=["*"], ...)
+    message: "Security violation: CORS policy allows all origins. Restrict this to trusted domains in production."
+    severity: ERROR
+    languages: [python]
+
+  - id: use-of-hardcoded-secret
+    patterns:
+      - pattern: |
+          SECRET_KEY = "..."
+      - pattern-not: |
+          SECRET_KEY = os.getenv(...)
+    message: "Security risk: Hardcoded secret detected. Always use environment variables for sensitive keys."
+    severity: ERROR
+    languages: [python]
