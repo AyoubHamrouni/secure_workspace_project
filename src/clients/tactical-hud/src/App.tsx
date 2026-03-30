@@ -17,6 +17,8 @@ import Relays from "./pages/Relays";
 import NexusCore from "./pages/NexusCore";
 import CyberErrorBoundary from "./components/CyberErrorBoundary";
 import { UIProvider } from "./context/UIContext";
+import { ToastProvider } from "./context/ToastContext";
+import TacticalToast from "./components/TacticalToast";
 
 import Security from "./pages/Security";
 
@@ -24,32 +26,35 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <UIProvider>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+        <ToastProvider>
+          <UIProvider>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route
-                element={
-                  <CyberErrorBoundary>
-                    <Layout />
-                  </CyberErrorBoundary>
-                }
-              >
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/workspace/:id" element={<WorkspaceDetail />} />
-                <Route path="/vaults" element={<Vaults />} />
-                <Route path="/relays" element={<Relays />} />
-                <Route path="/params" element={<SystemParams />} />
-                <Route path="/security" element={<Security />} />
-                <Route path="/nexus" element={<NexusCore />} />
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  element={
+                    <CyberErrorBoundary>
+                      <Layout />
+                    </CyberErrorBoundary>
+                  }
+                >
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/workspace/:id" element={<WorkspaceDetail />} />
+                  <Route path="/vaults" element={<Vaults />} />
+                  <Route path="/relays" element={<Relays />} />
+                  <Route path="/params" element={<SystemParams />} />
+                  <Route path="/security" element={<Security />} />
+                  <Route path="/nexus" element={<NexusCore />} />
+                </Route>
               </Route>
-            </Route>
 
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
-        </UIProvider>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+            <TacticalToast />
+          </UIProvider>
+        </ToastProvider>
       </AuthProvider>
     </Router>
   );

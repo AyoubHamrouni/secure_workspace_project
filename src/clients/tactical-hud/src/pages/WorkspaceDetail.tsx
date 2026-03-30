@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import Skeleton from "../components/Skeleton";
+import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/AuthContext";
 
 interface Document {
   id: number;
@@ -31,6 +33,15 @@ interface Workspace {
   id: number;
   name: string;
   description: string;
+  owner_id: number;
+}
+
+interface Member {
+  id: number;
+  user_id: number;
+  username: string;
+  role: string;
+  added_at: string;
 }
 
 const WorkspaceDetail = () => {
@@ -44,8 +55,17 @@ const WorkspaceDetail = () => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
 
+  const { user } = useAuth();
+  const { addToast } = useToast();
+  const [members, setMembers] = useState<Member[]>([]);
+  const [inviteUsername, setInviteUsername] = useState("");
+  const [inviteRole, setInviteRole] = useState("member");
+  const [isInviting, setIsInviting] = useState(false);
+
   useEffect(() => {
     fetchWorkspaceData();
+    fetchMembers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchWorkspaceData = async () => {
@@ -58,9 +78,59 @@ const WorkspaceDetail = () => {
       setDocuments(docsRes.data);
     } catch (error) {
       console.error("Error fetching data:", error);
+      addToast("Failed to synchronize workspace node", "error");
       navigate("/dashboard");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchMembers = async () => {
+    try {
+      const response = await api.get(`/workspaces/${id}/users`);
+      setMembers(response.data);
+    } catch (error) {
+      console.error("Error fetching members:", error);
+    }
+  };
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteUsername) return;
+
+    setIsInviting(true);
+    try {
+      await api.post(`/workspaces/${id}/users`, {
+        username: inviteUsername,
+        role: inviteRole,
+      });
+      setInviteUsername("");
+      fetchMembers();
+      addToast(`Identity ${inviteUsername} linked to workspace`, "success");
+    } catch (error: any) {
+      console.error("Error adding member:", error);
+      const detail =
+        error.response?.data?.detail || "Link establishment failed";
+      addToast(detail, "error");
+    } finally {
+      setIsInviting(false);
+    }
+  };
+
+  const handleRemoveMember = async (userId: number, username: string) => {
+    if (
+      !window.confirm(
+        `Protocol Override: Sever access for identity ${username}?`,
+      )
+    )
+      return;
+    try {
+      await api.delete(`/workspaces/${id}/users/${userId}`);
+      setMembers((prev) => prev.filter((m) => m.user_id !== userId));
+      addToast(`Identity ${username} access revoked`, "security");
+    } catch (error) {
+      console.error("Error removing member:", error);
+      addToast("Revocation failed: Authorization Exception", "error");
     }
   };
 
@@ -442,7 +512,7 @@ const WorkspaceDetail = () => {
           </div>
 
           {/* Security Console */}
-          <div className="card-premium bg-gradient-to-br from-obsidian-card to-white/[0.01]">
+          <div className="card-premium mb-8 bg-gradient-to-br from-obsidian-card to-white/[0.01]">
             <div className="flex items-center gap-3 mb-6">
               <Lock className="h-4 w-4 text-cyan" />
               <h3 className="text-xs font-black text-white uppercase tracking-[0.2em]">
@@ -473,6 +543,88 @@ const WorkspaceDetail = () => {
               ))}
             </div>
           </div>
+
+          {/* Member Management - Gated by RBAC */}
+          {(user?.role === "admin" ||
+            members.find((m) => m.username === user?.sub)?.role === "owner" ||
+            members.find((m) => m.username === user?.sub)?.role ===
+              "admin") && (
+            <div className="space-y-8 animate-in slide-in-from-bottom-8 duration-700 delay-150">
+              <h2 className="text-sm font-black text-white uppercase tracking-[0.3em] px-2">
+                Personnel Manifest
+              </h2>
+
+              <div className="card-premium">
+                <form onSubmit={handleAddMember} className="space-y-4 mb-8">
+                  <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1 ml-1">
+                    Uplink Authorization
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="text"
+                      placeholder="USERNAME"
+                      className="input-primary flex-1 py-3 text-xs"
+                      value={inviteUsername}
+                      onChange={(e) => setInviteUsername(e.target.value)}
+                    />
+                    <select
+                      className="input-primary py-3 text-xs min-w-[120px] appearance-none"
+                      value={inviteRole}
+                      onChange={(e) => setInviteRole(e.target.value)}
+                    >
+                      <option value="member">MEMBER</option>
+                      <option value="viewer">VIEWER</option>
+                      <option value="admin">ADMIN</option>
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={isInviting || !inviteUsername}
+                      className="btn-primary py-3 px-6 text-[9px] min-w-[120px] justify-center"
+                    >
+                      {isInviting ? "AUTHORIZING..." : "LINK IDENTITY"}
+                    </button>
+                  </div>
+                </form>
+
+                <div className="space-y-3">
+                  <p className="text-[9px] font-black text-slate-600 uppercase tracking-widest mb-4 ml-1">
+                    Verified Personnel
+                  </p>
+                  {members.map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/[0.05] rounded-2xl group hover:bg-white/[0.04] transition-all"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-8 h-8 rounded-lg bg-obsidian-lighter border border-white/[0.05] flex items-center justify-center text-cyan shadow-inner-glow">
+                          <Activity className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-black text-white uppercase tracking-tight leading-none mb-1">
+                            {member.username}
+                          </p>
+                          <p className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">
+                            Clearance:{" "}
+                            <span className="text-cyan/80">{member.role}</span>
+                          </p>
+                        </div>
+                      </div>
+                      {member.role !== "owner" && (
+                        <button
+                          onClick={() =>
+                            handleRemoveMember(member.user_id, member.username)
+                          }
+                          className="p-2 text-slate-700 hover:text-red-500 hover:bg-red-500/5 rounded-lg transition-all"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

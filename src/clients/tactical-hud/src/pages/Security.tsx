@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import MFAControl from "../components/MFAControl";
+import { useToast } from "../context/ToastContext";
 
 interface Session {
   id: number;
@@ -27,8 +28,12 @@ const Security = () => {
   const [loading, setLoading] = useState(true);
   const [revokingId, setRevokingId] = useState<number | null>(null);
 
+  const { addToast } = useToast();
+  const [revokingAll, setRevokingAll] = useState(false);
+
   useEffect(() => {
     fetchSessions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchSessions = async () => {
@@ -37,6 +42,7 @@ const Security = () => {
       setSessions(response.data);
     } catch (err) {
       console.error("Failed to fetch sessions", err);
+      addToast("Failed to synchronize session nodes", "error");
     } finally {
       setLoading(false);
     }
@@ -47,10 +53,34 @@ const Security = () => {
     try {
       await api.delete(`/auth/sessions/${id}`);
       setSessions(sessions.filter((s) => s.id !== id));
+      addToast("Session node terminated successfully", "success");
     } catch (err) {
       console.error("Failed to revoke session", err);
+      addToast("Node termination failed: Security Exception", "error");
     } finally {
       setRevokingId(null);
+    }
+  };
+
+  const terminateAllOtherSessions = async () => {
+    if (
+      !window.confirm(
+        "Protocol Override: Terminate ALL other established uplinks?",
+      )
+    )
+      return;
+    setRevokingAll(true);
+    try {
+      await api.delete("/auth/sessions");
+      // Current session is saved in the backend logic (matching prefix)
+      // but simpler UI for now: just filter current node
+      setSessions(sessions.filter((s) => s.is_current));
+      addToast("Global session revocation completed", "security");
+    } catch (err) {
+      console.error("Global revocation failed", err);
+      addToast("Critical Failure: Session sync loss", "error");
+    } finally {
+      setRevokingAll(false);
     }
   };
 
@@ -182,10 +212,13 @@ const Security = () => {
 
           <div className="px-2 pt-4">
             <button
-              onClick={() => {}} // Future: Revoke All
-              className="text-[10px] font-black text-slate-600 hover:text-red-500 uppercase tracking-[0.3em] transition-all"
+              onClick={terminateAllOtherSessions}
+              disabled={revokingAll || sessions.length <= 1}
+              className="text-[10px] font-black text-slate-600 hover:text-red-500 uppercase tracking-[0.3em] transition-all disabled:opacity-30 disabled:hover:text-slate-600"
             >
-              &gt; TERMINATE ALL OTHER SESSIONS
+              {revokingAll
+                ? "> EXECUTING GLOBAL REVOCATION..."
+                : "> TERMINATE ALL OTHER SESSIONS"}
             </button>
           </div>
         </div>

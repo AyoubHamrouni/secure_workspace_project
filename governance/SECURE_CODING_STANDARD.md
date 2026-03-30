@@ -48,6 +48,11 @@ The **Secure Workspace Platform** mandates an "Assume Breach" and "Fail-Secure" 
 - **Standard**: UI elements representing privileged actions must be conditionally rendered based on the actor's verifiable role.
 - **Implementation**: Use the `AuthContext` role-check primitives within React components.
 
+### [SCS-07]: Session Lifecycle Assurance
+
+- **Standard**: MFA must be enforced as an identity-proofing mechanism during **Login**. **Logout** operations must remain atomic session revocations without requiring secondary challenges, ensuring users can always terminate their session immediately.
+- **Implementation**: Enforce MFA check in the `/auth/login` endpoint logic. Ensure `/auth/logout` is accessible via any valid session regardless of instantaneous MFA state.
+
 ---
 
 _Maintained by the Nexus Core Security Engineering Team._

@@ -326,27 +326,45 @@ def add_user_to_workspace(
         "user:add",
     )
     
-    # Check if user already a member
+    # STEP 2: Find target user by username
+    target_user = db.query(User).filter(User.username == membership_data.username).first()
+    if not target_user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Target identity not found in node network"
+        )
+
+    # STEP 3: Check if user already a member
     existing = db.query(WorkspaceMembership).filter(
-        WorkspaceMembership.user_id == membership_data.user_id,
+        WorkspaceMembership.user_id == target_user.id,
         WorkspaceMembership.workspace_id == workspace_id
     ).first()
     
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="User is already a member of this workspace"
+            detail="Identity already linked to this workspace"
         )
     
-    # Create membership
+    # STEP 4: Create membership
     membership = WorkspaceMembership(
-        user_id=membership_data.user_id,
+        user_id=target_user.id,
         workspace_id=workspace_id,
         role=membership_data.role
     )
     db.add(membership)
     db.commit()
     db.refresh(membership)
+
+    # STEP 5: Audit log
+    AuditLogger.log_resource_modification(
+        event_type=AuditEventType.WORKSPACE_ROLE_CHANGED, # generic role/membership event
+        user_id=current_user.id,
+        username=current_user.username,
+        resource_type="workspace_membership",
+        resource_id=membership.id,
+        details={"target_username": target_user.username, "role": membership.role}
+    )
     
     return membership
 

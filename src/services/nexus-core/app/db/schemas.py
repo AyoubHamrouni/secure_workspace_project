@@ -44,7 +44,7 @@ class WorkspaceMembershipBase(BaseModel):
 
 
 class WorkspaceMembershipCreate(BaseModel):
-    user_id: int
+    username: str = Field(..., min_length=3, max_length=50) # Invite by username
     role: str = Field(..., pattern="^(owner|admin|member|viewer)$")
 
 

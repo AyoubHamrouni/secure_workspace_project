@@ -11,8 +11,8 @@ Managed under the `/auth` namespace. Focuses on identity proofing and session li
 | Method | Endpoint           | Description                                      | MFA Required |
 | :----- | :----------------- | :----------------------------------------------- | :----------- |
 | POST   | `/auth/register`   | Identity Node Initialization (Sign-up)           | ❌           |
-| POST   | `/auth/login`      | Establish Secure Uplink (Supports TOTP/Recovery) | ❌           |
-| POST   | `/auth/logout`     | Terminate Current Session                        | ✅           |
+| POST   | `/auth/login`      | Establish Secure Uplink (Supports TOTP/Recovery) | ✅           |
+| POST   | `/auth/logout`     | Terminate Current Session                        | ❌           |
 | GET    | `/auth/mfa/status` | Check Multi-Factor Enrollment Status             | ✅           |
 | POST   | `/auth/mfa/setup`  | Initialize TOTP Secret & Recovery Codes          | ✅           |
 | POST   | `/auth/mfa/verify` | Activate MFA via Secret Validation               | ✅           |

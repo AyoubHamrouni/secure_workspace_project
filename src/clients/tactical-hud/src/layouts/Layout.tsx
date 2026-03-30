@@ -61,6 +61,11 @@ const Layout = () => {
       <div className="fixed inset-0 grid-background z-0 pointer-events-none" />
       <div className="scanner-line h-[2px] opacity-10" />
 
+      {/* Immersive Background Layers */}
+      <div className="orbital-glow w-[600px] h-[600px] bg-cyan/20 -top-48 -left-48" />
+      <div className="orbital-glow w-[500px] h-[500px] bg-purple-500/20 -bottom-24 -right-24" />
+      <div className="scanlines-overlay" />
+
       {/* Mobile Overlay */}
       {isSidebarOpen && (
         <div
